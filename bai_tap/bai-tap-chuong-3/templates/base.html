@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quản lý sách{% endblock %} · Thư viện</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><div class="container"><strong>THƯ VIỆN / Quản lý sách</strong>
+    <nav aria-label="Điều hướng chính">
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('categories_list') }}" {% if request.endpoint in ['categories_list', 'category_form'] %}aria-current="page"{% endif %}>Danh mục</a>
+      <a href="{{ url_for('books_list') }}" {% if request.endpoint in ['books_list', 'book_form', 'book_detail'] %}aria-current="page"{% endif %}>Sách</a>
+    </nav>
+  </div></header>
+  <main class="container">
+    {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container">Kiểm tra Phần mềm mã nguồn mở - 23T1080025 - Nguyễn Đình Nhật Huy</footer>
+</body>
+</html>

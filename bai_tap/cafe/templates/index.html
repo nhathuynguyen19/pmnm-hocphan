@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block styles %}
+  {{ super() }}
+{% endblock %}
+{% block content %}
+  <h1>{{ shop.name }}</h1>
+  <p>Địa chỉ: {{ shop.address }}</p>
+  <p>Giờ mở cửa: {{ shop.open }}h — Giờ đóng cửa: {{ shop.close }}h</p>
+  {% if is_open %}
+    <p class="alert alert-success">Bây giờ là {{ hour }}h: quán đang mở cửa</p>
+  {% else %}
+    <p class="alert alert-secondary">Bây giờ là {{ hour }}h: quán đã đóng cửa</p>
+  {% endif %}
+  <h2>Khuyến mãi</h2>
+  <ul class="list-group">
+    {% for promotion in promotions %}
+      <li class="list-group-item">{{ promotion }}</li>
+    {% else %}
+      <li class="list-group-item">Danh sách khuyến mãi hiện rỗng.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

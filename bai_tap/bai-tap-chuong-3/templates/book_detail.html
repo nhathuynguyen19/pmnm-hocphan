@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+<dl><dt>Tác giả</dt><dd>{{ book.author }}</dd><dt>Năm xuất bản</dt><dd>{{ book.year }}</dd><dt>Danh mục</dt><dd>{{ book.category.name }}</dd><dt>Sẵn sàng cho mượn</dt><dd>{{ 'Có' if book.available else 'Không' }}</dd></dl>
+<div class="actions"><a class="button" href="{{ url_for('book_form', book_id=book.id) }}">Sửa sách</a><a href="{{ url_for('books_list') }}">Quay lại danh sách</a></div>
+{% endblock %}

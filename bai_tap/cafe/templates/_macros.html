@@ -1,0 +1,30 @@
+{% macro item_card(item) %}
+  <article class="card h-100{% if not item.available %} het-hang{% endif %}">
+    <div class="card-body">
+      <h2 class="card-title h5">{{ item.name | title }}</h2>
+      <p class="card-text">{{ item.price | vnd }}</p>
+      <span class="badge {{ 'text-bg-success' if item.available else 'text-bg-secondary' }}">
+        {{ 'Đang có' if item.available else 'Hết hàng' }}
+      </span>
+    </div>
+  </article>
+{% endmacro %}
+
+{% macro pagination(page, pages, endpoint) %}
+  <nav aria-label="Chọn trang thực đơn" class="mt-4">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      {% for number in range(1, pages + 1) %}
+        {% if not loop.first %}<span aria-hidden="true">&gt;</span>{% endif %}
+        {% if number == page %}
+          <strong aria-current="page">{{ number }}</strong>
+        {% else %}
+          <a href="{{ url_for(endpoint, page=number) }}" aria-label="Trang {{ number }}">{{ number }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if page < pages %}
+        <span aria-hidden="true">&gt;&gt;</span>
+        <a href="{{ url_for(endpoint, page=page + 1) }}">Sau</a>
+      {% endif %}
+    </div>
+  </nav>
+{% endmacro %}

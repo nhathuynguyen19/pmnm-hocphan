@@ -1,0 +1,10 @@
+{% if result is not none %}
+<section class="panel bmi-result bmi-{{ result.color }}" aria-live="polite" aria-labelledby="result-heading">
+  <h2 id="result-heading" class="result-header">BMI RESULT</h2>
+  <p class="calculation">BMI: <output id="bmi-value">{{ result.bmi }}</output></p>
+  <p class="bmi-category">{{ result.category }}</p>
+  {% if result.show_weight_range %}
+  <p class="calculation">Recommended weight: <output id="weight-range">{{ result.weight_min }}–{{ result.weight_max }} kg</output></p>
+  {% endif %}
+</section>
+{% endif %}

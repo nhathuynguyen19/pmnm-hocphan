@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Sửa sách' if book else 'Thêm sách' }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ 'Sửa sách' if book else 'Thêm sách' }}</h1>
+
+<form method="post" action="{{ url_for('admin_book_form', book_id=book.id) if book else url_for('admin_book_form') }}"
+      enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.title.label(class='form-label') }}
+    {{ form.title(class='form-control' ~ (' is-invalid' if form.title.errors else '')) }}
+    {% for error in form.title.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.author.label(class='form-label') }}
+    {{ form.author(class='form-control' ~ (' is-invalid' if form.author.errors else '')) }}
+    {% for error in form.author.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.publisher.label(class='form-label') }}
+    {{ form.publisher(class='form-control') }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.category_id.label(class='form-label') }}
+    {{ form.category_id(class='form-select' ~ (' is-invalid' if form.category_id.errors else '')) }}
+    {% for error in form.category_id.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ form.description.label(class='form-label') }}
+    {{ form.description(class='form-control', rows='4') }}
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-4 mb-3">
+      {{ form.price.label(class='form-label') }}
+      {{ form.price(class='form-control' ~ (' is-invalid' if form.price.errors else ''), min='1000') }}
+      {% for error in form.price.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-md-4 mb-3">
+      {{ form.stock.label(class='form-label') }}
+      {{ form.stock(class='form-control' ~ (' is-invalid' if form.stock.errors else ''), min='0') }}
+      {% for error in form.stock.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="col-12 col-md-4 mb-3">
+      {{ form.year.label(class='form-label') }}
+      {{ form.year(class='form-control' ~ (' is-invalid' if form.year.errors else ''), min='1900', max=current_year) }}
+      {% for error in form.year.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="mb-3">
+    {{ form.cover.label(class='form-label') }}
+    {% if book and book.cover %}
+    <div class="cover-preview">
+      <img src="{{ url_for('static', filename='covers/' ~ book.cover) }}" alt="Ảnh bìa hiện tại">
+      <p class="small text-muted mt-1">Ảnh hiện tại: <a href="{{ url_for('static', filename='covers/' ~ book.cover) }}" target="_blank" rel="noopener">{{ book.cover }}</a></p>
+    </div>
+    {% else %}
+    <div class="cover-preview">
+      <span class="placeholder">Chưa có ảnh bìa</span>
+    </div>
+    {% endif %}
+    {{ form.cover(class='form-control' ~ (' is-invalid' if form.cover.errors else ''), accept='.jpg,.jpeg,.png,.webp') }}
+    {% for error in form.cover.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    <div class="form-text">JPG, PNG hoặc WEBP, tối đa 2MB. Tên file được tạo ngẫu nhiên.</div>
+  </div>
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+  <a class="btn btn-link" href="{{ url_for('admin_books') }}">Hủy</a>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+<form method="POST" action="{{ request.path }}" class="panel calculator-form" novalidate>
+  <h2>Course Grade</h2>
+  <p>Enter scores from 0 to 10. Use . or , as the decimal separator.</p>
+  {% for name, label, weight in fields %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }} ({{ weight }})</label>
+    <input id="{{ name }}" name="{{ name }}" type="text" inputmode="decimal"
+           value="{{ values[name] }}" placeholder="Enter {{ label | lower }} score" required
+           aria-invalid="{{ 'true' if errors.get(name) else 'false' }}"
+           {% if errors.get(name) %}aria-describedby="{{ name }}-error"{% endif %} />
+    {% if errors.get(name) %}
+    <p id="{{ name }}-error" class="field-error" role="alert">{{ errors[name] }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit">Calculate grade</button>
+</form>

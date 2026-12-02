@@ -1,0 +1,270 @@
+:root {
+  --brand: #0f172a;        /* navy đậm (mockup navbar/sidebar admin) */
+  --brand-dark: #1e293b;   /* navy tương phản */
+  --brand-soft: #f1f5f9;   /* xám xanh nhạt (nền thẻ sách, bảng) */
+  --brand-green: #15803d;  /* xanh lá điểm nhấn (tiêu đề/metric doanh thu) */
+  --action-blue: #3b82f6;  /* xanh dương nút hành động */
+}
+
+.bg-brand {
+  background-color: var(--brand) !important;
+}
+
+.navbar-brand {
+  letter-spacing: .3px;
+}
+
+.navbar .nav-link.active {
+  font-weight: 700;
+}
+
+.book-cover {
+  height: 220px;
+  object-fit: contain;
+  background: var(--brand-soft);
+}
+
+.book-cover-lg {
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--brand-soft);
+}
+
+.card {
+  border: 1px solid #e2e8f0;
+}
+
+.stock-out {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.stock-low {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.table-cover {
+  width: 48px;
+  height: 64px;
+  object-fit: cover;
+  background: var(--brand-soft);
+}
+
+.stat-card {
+  border: 1px solid #e2e8f0;
+  border-radius: .75rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  height: 100%;
+}
+
+.stat-card .stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--brand-dark);
+}
+
+.stat-card .stat-label {
+  color: #64748b;
+  margin: 0;
+  font-size: .85rem;
+}
+
+.qty-form {
+  min-width: 7rem;
+}
+
+footer {
+  background: #f8fafc;
+}
+
+/* ===== Admin layout: sidebar + content bên dưới navbar, cùng hàng ===== */
+body.admin-layout > .app-wrap {
+  display: flex;
+  flex-direction: row;
+  min-height: calc(100vh - 72px); /* trừ chiều cao navbar */
+}
+
+.admin-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  border-right: 1px solid #e2e8f0;
+  background: var(--brand);
+  color: #fff;
+  height: calc(100vh - 72px);
+  position: sticky;
+  top: 72px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.admin-sidebar a,
+.admin-sidebar .admin-sidenav-link {
+  color: #cbd5e1;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar .admin-sidenav-link:hover {
+  color: #fff;
+  background: var(--brand-dark);
+}
+
+.admin-sidenav {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.admin-sidenav-link {
+  display: block;
+  padding: .55rem .85rem;
+  border-radius: .5rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+.admin-sidenav-link:hover {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+.admin-sidenav-link.active {
+  background: var(--brand-green);
+  color: #fff;
+}
+
+.admin-sidenav-store {
+  margin-top: auto;
+  padding-top: .75rem;
+  border-top: 1px solid #334155;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1rem;
+}
+
+/* ===== Admin badge trạng thái đơn hàng (navy/green action palette) ===== */
+.badge-status {
+  display: inline-block;
+  padding: .35em .6em;
+  border-radius: .5rem;
+  font-size: .85em;
+  font-weight: 700;
+  color: #fff;
+}
+.badge-status--pending { background-color: var(--brand-green); }
+.badge-status--shipping { background-color: var(--action-blue); }
+.badge-status--completed { background-color: #16a34a; }
+.badge-status--cancelled { background-color: #64748b; }
+
+/* ===== Nút hành động (action blue) ===== */
+.btn-primary {
+  background-color: var(--action-blue) !important;
+  border-color: var(--action-blue) !important;
+}
+.btn-primary:hover {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+/* ===== Bảng admin responsive ===== */
+.admin-table-wrap {
+  overflow-x: auto;
+}
+@media (max-width: 768px) {
+  body.admin-layout > .app-wrap {
+    flex-direction: column;
+  }
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .admin-sidenav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: .15rem;
+    padding: .5rem .75rem;
+  }
+  .admin-sidenav-link {
+    flex-shrink: 0;
+    font-size: .8rem;
+    padding: .4rem .6rem;
+    white-space: nowrap;
+  }
+  .admin-sidenav-store {
+    display: none;
+  }
+  .admin-main {
+    padding-top: .75rem;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody tr {
+    display: block;
+    border: 1px solid #e2e8f0;
+    border-radius: .5rem;
+    margin-bottom: .75rem;
+    overflow: hidden;
+  }
+  .table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .55rem .75rem;
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .table tbody td:last-child {
+    border-bottom: none;
+    justify-content: flex-end;
+  }
+  .table tbody td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: #64748b;
+    width: 45%;
+  }
+}
+
+/* ===== Preview ảnh bìa trong form sách ===== */
+.cover-preview {
+  margin-top: .5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: .5rem;
+  background: var(--brand-soft);
+  text-align: center;
+}
+.cover-preview img {
+  max-width: 160px;
+  max-height: 200px;
+  object-fit: contain;
+  display: inline-block;
+}
+.cover-preview .placeholder {
+  color: #64748b;
+  font-size: .85rem;
+}
+
+/* ===== Mobile adjustments chung ===== */
+@media (max-width: 600px) {
+  .book-cover {
+    height: 180px;
+  }
+  .admin-main {
+    padding-top: .75rem;
+  }
+  .cover-preview img {
+    max-width: 120px;
+    max-height: 150px;
+  }
+}

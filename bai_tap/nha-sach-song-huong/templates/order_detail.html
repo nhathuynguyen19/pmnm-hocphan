@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Đơn hàng #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Đơn hàng #{{ order.id }}</h1>
+  <span class="badge text-bg-primary">{{ order.status }}</span>
+</div>
+
+<div class="alert alert-success">Cảm ơn bạn đã đặt hàng! Chúng tôi sẽ liên hệ để xác nhận.</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <h2 class="h6">Sản phẩm</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th scope="col">Sách</th><th scope="col" class="text-end">Đơn giá</th><th scope="col" class="text-end">Số lượng</th><th scope="col" class="text-end">Thành tiền</th></tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+          <tr>
+            <td>{{ item.book.title if item.book else ('Sách #' ~ item.book_id) }}</td>
+            <td class="text-end">{{ item.unit_price|vnd }}</td>
+            <td class="text-end">{{ item.quantity }}</td>
+            <td class="text-end">{{ (item.unit_price * item.quantity)|vnd }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6">Thông tin khách hàng</h2>
+        <p class="mb-1"><strong>Họ tên:</strong> {{ order.customer_name }}</p>
+        <p class="mb-1"><strong>Điện thoại:</strong> {{ order.phone }}</p>
+        <p class="mb-1"><strong>Email:</strong> {{ order.email or '—' }}</p>
+        <p class="mb-0"><strong>Địa chỉ:</strong> {{ order.address }}</p>
+        {% if order.note %}<p class="mb-0"><strong>Ghi chú:</strong> {{ order.note }}</p>{% endif %}
+        <p class="mb-0"><strong>Thanh toán:</strong> {{ order.payment_method }}</p>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6">Thanh toán</h2>
+        <p class="d-flex justify-content-between mb-1"><span>Tạm tính</span><span>{{ order.subtotal|vnd }}</span></p>
+        <p class="d-flex justify-content-between mb-1"><span>Phí vận chuyển</span><span>{{ order.shipping_fee|vnd }}</span></p>
+        <p class="d-flex justify-content-between fw-bold fs-5 mb-0"><span>Tổng cộng</span><span>{{ order.total|vnd }}</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Lịch sử trạng thái</h2>
+        <ul class="list-unstyled mb-0">
+          {% for entry in order.history %}
+          <li class="small">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }} — {{ entry.status }}{% if entry.note %} ({{ entry.note }}){% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

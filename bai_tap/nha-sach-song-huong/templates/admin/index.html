@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Quản trị{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Tổng quan</h1>
+  <div class="btn-group">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_books') }}">Sách</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_categories') }}">Danh mục</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_orders') }}">Đơn hàng</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><p class="stat-value">{{ book_count }}</p><p class="stat-label">Đầu sách</p></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><p class="stat-value">{{ pending_orders }}</p><p class="stat-label">Đơn chờ xác nhận</p></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><p class="stat-value">{{ completed_revenue|vnd }}</p><p class="stat-label">Doanh thu hoàn tất tháng này</p></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><p class="stat-value">{{ low_stock_count }}</p><p class="stat-label">Sách tồn kho ≤ 5</p></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <h2 class="h5">5 đơn hàng mới nhất</h2>
+    {% if latest_orders %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th scope="col">ID</th><th scope="col">Khách hàng</th><th scope="col">Trạng thái</th><th scope="col" class="text-end">Tổng</th></tr></thead>
+        <tbody>
+          {% for order in latest_orders %}
+          <tr>
+            <td><a href="{{ url_for('admin_order_detail', order_id=order.id) }}">#{{ order.id }}</a></td>
+            <td>{{ order.customer_name }}</td>
+            {% set _status_class = {'Chờ xác nhận': 'pending', 'Đang giao': 'shipping', 'Hoàn tất': 'completed', 'Đã hủy': 'cancelled'}.get(order.status, 'pending') %}
+            <td><span class="badge badge-status badge-status--{{ _status_class }}">{{ order.status }}</span></td>
+            <td class="text-end">{{ order.total|vnd }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-muted">Chưa có đơn hàng.</p>{% endif %}
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <h2 class="h5">Sắp hết hàng</h2>
+    {% if low_stock_books %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th scope="col">Sách</th><th scope="col" class="text-end">Tồn kho</th></tr></thead>
+        <tbody>
+          {% for book in low_stock_books %}
+          <tr>
+            <td><a href="{{ url_for('admin_book_form', book_id=book.id) }}">{{ book.title }}</a></td>
+            <td class="text-end {% if book.stock == 0 %}stock-out{% else %}stock-low{% endif %}">{{ book.stock }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-muted">Không có sách nào dưới ngưỡng tồn kho.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

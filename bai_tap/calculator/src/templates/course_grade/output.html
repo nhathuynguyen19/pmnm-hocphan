@@ -1,0 +1,12 @@
+{% if result is not none %}
+<section class="panel" aria-live="polite" aria-labelledby="result-heading">
+  <h2 id="result-heading" class="result-header">COURSE RESULT</h2>
+  <p class="calculation">Course Grade: <output id="course-total">{{ result.total }}</output></p>
+  <p class="calculation">Letter grade: <output id="course-letter">{{ result.letter }}</output></p>
+  {% if result.letter == 'F (Automatic fail)' %}
+  <p class="field-error" role="alert">Course failed: final exam score is below 1 (automatic fail).</p>
+  {% elif result.letter == 'F' %}
+  <p class="field-error" role="alert">Course failed: course score is below 4.0 (F).</p>
+  {% endif %}
+</section>
+{% endif %}

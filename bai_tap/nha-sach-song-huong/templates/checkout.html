@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Thanh toán{% endblock %}
+{% block content %}
+<h1 class="h3">Thanh toán</h1>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <form method="post" action="{{ url_for('checkout') }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.name.label(class='form-label') }}
+        {{ form.name(class='form-control' ~ (' is-invalid' if form.name.errors else '')) }}
+        {% for error in form.name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.phone.label(class='form-label') }}
+        {{ form.phone(class='form-control' ~ (' is-invalid' if form.phone.errors else ''), inputmode='numeric', placeholder='0912345678') }}
+        {% for error in form.phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.email.label(class='form-label') }}
+        {{ form.email(class='form-control' ~ (' is-invalid' if form.email.errors else ''), type='email') }}
+        {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.address.label(class='form-label') }}
+        {{ form.address(class='form-control' ~ (' is-invalid' if form.address.errors else '')) }}
+        {% for error in form.address.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.note.label(class='form-label') }}
+        {{ form.note(class='form-control') }}
+      </div>
+      <div class="mb-3">
+        {{ form.payment_method.label(class='form-label') }}
+        {{ form.payment_method(class='form-select') }}
+      </div>
+      <button class="btn btn-primary" type="submit">Xác nhận đặt hàng</button>
+      <a class="btn btn-link" href="{{ url_for('cart') }}">Quay lại giỏ hàng</a>
+    </form>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Đơn hàng</h2>
+        <ul class="list-unstyled mb-3">
+          {% for item in items %}
+          <li class="d-flex justify-content-between gap-2">
+            <span>{{ item.book.title }} × {{ item.quantity }}</span>
+            <span>{{ item.line_total|vnd }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="d-flex justify-content-between mb-1"><span>Tạm tính</span><span>{{ subtotal|vnd }}</span></p>
+        <p class="d-flex justify-content-between mb-1"><span>Phí vận chuyển</span><span>{{ shipping|vnd }}</span></p>
+        {% if shipping %}
+        <p class="text-muted small">Miễn phí vận chuyển khi đạt {{ free_shipping_threshold|vnd }}.</p>
+        {% else %}
+        <p class="text-success small">Miễn phí vận chuyển.</p>
+        {% endif %}
+        <p class="d-flex justify-content-between fw-bold fs-5 mb-0"><span>Tổng cộng</span><span>{{ total|vnd }}</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

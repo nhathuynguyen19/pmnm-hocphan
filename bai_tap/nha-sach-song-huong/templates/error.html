@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Lỗi {{ code }}{% endblock %}
+{% block content %}
+<div class="py-5 text-center">
+  <h1 class="display-1 text-danger">{{ code }}</h1>
+  <p class="lead">{{ description }}</p>
+  <a class="btn btn-primary" href="{{ url_for('books_list') }}">Về trang sách</a>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard quản lý sách</h1>
+<p>Tổng quan danh mục và các đầu sách trong thư viện.</p>
+<section class="stats" aria-label="Thống kê">
+  <p>Tổng số danh mục: <strong>{{ categories|length }}</strong></p>
+  <p>Tổng số đầu sách: {{ total }}</p>
+  <p>Sách sẵn sàng cho mượn: {{ available }}</p>
+</section>
+<div class="actions"><a href="{{ url_for('category_form') }}">Thêm danh mục</a><a class="button" href="{{ url_for('book_form') }}">Thêm sách</a></div>
+<h2>Sách theo danh mục</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th scope="col">Danh mục</th><th scope="col" class="num">Số đầu sách</th><th scope="col">Quản lý</th></tr></thead>
+  <tbody>{% for category in categories %}<tr>
+    <td>{{ category.name }}</td><td class="num">{{ category.books|length }}</td>
+    <td><a href="{{ url_for('books_list', category=category.id) }}">Xem sách</a> · <a href="{{ url_for('category_form', category_id=category.id) }}">Sửa danh mục</a></td>
+  </tr>{% else %}<tr><td colspan="3">Chưa có danh mục. Hãy thêm danh mục đầu tiên.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

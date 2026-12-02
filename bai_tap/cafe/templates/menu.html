@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pagination %}
+{% block title %}Thực Đơn - {{ shop.name }}; {{ menu | length }} món{% endblock %}
+{% block styles %}
+  {{ super() }}
+  <style>
+    body.bg-light {
+      background: radial-gradient(ellipse at top, #30134d, #090b1a 75%) !important;
+      color: #e6fbff;
+      font-family: "Courier New", monospace;
+    }
+    .navbar, footer {
+      border-bottom: 2px solid #00fff0;
+      box-shadow: 0 0 16px #00fff044;
+    }
+    h1 {
+      color: #faff00;
+      text-shadow: 3px 2px #d900b8;
+    }
+  </style>
+  <style>
+    .table {
+      --bs-table-bg: #101329;
+      --bs-table-color: #e6fbff;
+      --bs-table-striped-bg: #1a1d38;
+      --bs-table-striped-color: #e6fbff;
+      --bs-table-border-color: #00fff0;
+      box-shadow: 0 0 20px #00fff033;
+    }
+    .table thead, .table tfoot {
+      --bs-table-bg: #25103b;
+      --bs-table-color: #faff00;
+    }
+    .table .het-hang {
+      --bs-table-color: #ff90dc;
+      --bs-table-striped-color: #ff90dc;
+      --bs-table-bg: #30122d;
+      --bs-table-striped-bg: #381735;
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  {% if menu %}
+    <h1>Thực đơn ({{ menu | length }} món)</h1>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped align-middle">
+        <thead>
+          <tr>
+            <th scope="col">STT</th>
+            <th scope="col">Tên món</th>
+            <th scope="col">Giá</th>
+            <th scope="col">Tình trạng</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr{% if not item.available %} class="het-hang"{% endif %}>
+              <td>{{ start + loop.index }}</td>
+              <td>{{ item.name | title }}</td>
+              <td>{{ item.price | vnd }}</td>
+              <td>{{ 'Đang có' if item.available else 'Hết hàng' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">
+              Giá trung bình: {{ ((menu | sum(attribute='price')) / (menu | length)) | vnd }}
+              — Số món đang có: {{ menu | selectattr('available') | list | length }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {{ pagination(page, pages, 'menu') }}
+  {% else %}
+    <h1>Chưa có món nào.</h1>
+  {% endif %}
+{% endblock %}

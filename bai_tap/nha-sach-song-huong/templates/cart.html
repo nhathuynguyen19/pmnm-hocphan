@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Giỏ hàng{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Giỏ hàng ({{ items|length }} đầu sách)</h1>
+
+{% if items %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Sách</th>
+        <th scope="col" class="text-end">Đơn giá</th>
+        <th scope="col">Số lượng</th>
+        <th scope="col" class="text-end">Thành tiền</th>
+        <th scope="col">Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          {% if item.book.cover %}
+          <img class="table-cover me-2" src="{{ url_for('static', filename='covers/' ~ item.book.cover) }}" alt="Bìa sách {{ item.book.title }}">
+          {% else %}
+          <img class="table-cover me-2" src="{{ url_for('static', filename='images/cover-placeholder.svg') }}" alt="Chưa có ảnh bìa">
+          {% endif %}
+          <a href="{{ url_for('book_detail', book_id=item.book.id) }}">{{ item.book.title }}</a>
+          <div class="text-muted small">{{ item.book.author }}</div>
+        </td>
+        <td class="text-end">{{ item.book.price|vnd }}</td>
+        <td>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form class="m-0 d-flex align-items-center gap-1" method="post" action="{{ url_for('cart_update') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+              <input type="hidden" name="book_id" value="{{ item.book.id }}">
+              <input type="hidden" name="quantity" value="{{ item.quantity - 1 }}">
+              <button class="btn btn-outline-secondary btn-sm" type="submit" aria-label="Giảm số lượng {{ item.book.title }}">−</button>
+            </form>
+            <span class="fw-bold">{{ item.quantity }}</span>
+            <form class="m-0 d-flex align-items-center gap-1" method="post" action="{{ url_for('cart_update') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+              <input type="hidden" name="book_id" value="{{ item.book.id }}">
+              <input type="hidden" name="quantity" value="{{ item.quantity + 1 }}">
+              <button class="btn btn-outline-secondary btn-sm" type="submit"
+                      {% if item.quantity >= item.book.stock %}disabled{% endif %}
+                      aria-label="Tăng số lượng {{ item.book.title }}">+</button>
+            </form>
+          </div>
+          {% if item.quantity >= item.book.stock %}
+          <div class="text-muted small">Đã đạt số lượng tồn kho.</div>
+          {% endif %}
+        </td>
+        <td class="text-end">{{ item.line_total|vnd }}</td>
+        <td>
+          <form class="m-0" method="post" action="{{ url_for('cart_remove') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+            <input type="hidden" name="book_id" value="{{ item.book.id }}">
+            <button class="btn btn-link btn-sm text-danger p-0" type="submit" title="Xoá {{ item.book.title }}">✕ Xoá</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="fw-bold">
+        <td colspan="4" class="text-end">Tổng cộng</td>
+        <td class="text-end">{{ total|vnd }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="row g-3 mt-4">
+  <div class="col-12 col-md-3">
+    <a class="btn btn-outline-secondary w-100" href="{{ url_for('books_list') }}">← Tiếp tục mua sách</a>
+  </div>
+  <div class="col-12 col-md-3">
+    <form method="post" action="{{ url_for('cart_clear') }}" onsubmit="return confirm('Xóa toàn bộ giỏ hàng?');" class="d-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+      <button class="btn btn-outline-danger w-100" type="submit">Xoá giỏ hàng</button>
+    </form>
+  </div>
+  <div class="col-12 col-md-3">
+    <a class="btn btn-primary w-100" href="{{ url_for('checkout') }}">Đặt hàng →</a>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-body">
+    <p class="d-flex justify-content-between mb-1"><span>Tạm tính</span><span>{{ subtotal|vnd }}</span></p>
+    <p class="d-flex justify-content-between mb-1"><span>Phí giao hàng</span><span>{{ shipping|vnd }}</span></p>
+    {% if shipping %}
+    <p class="text-muted small mb-1">Miễn phí giao hàng khi đạt {{ free_shipping_threshold|vnd }}.</p>
+    {% else %}
+    <p class="text-success small mb-1">Đơn hàng của bạn được miễn phí giao hàng.</p>
+    {% endif %}
+    <p class="d-flex justify-content-between fw-bold fs-5 mb-0"><span>Tổng thanh toán</span><span>{{ total|vnd }}</span></p>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">Giỏ hàng trống.</p>
+<a class="btn btn-primary" href="{{ url_for('books_list') }}">Xem sách</a>
+{% endif %}
+{% endblock %}

@@ -14,6 +14,7 @@ body {
   background: var(--bg);
   color: var(--cyan);
   font-family: 'Share Tech Mono', monospace;
+  line-height: 1.5;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -50,7 +51,7 @@ main {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 420px;
+  max-width: 960px;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -185,3 +186,116 @@ td { padding: 0.5rem 0.25rem; }
 .col-expr  { color: rgba(0,255,255,0.4); }
 .col-value { text-align: right; color: var(--yellow); font-weight: bold; }
 .col-error { text-align: right; color: #f87171; }
+
+.menu a { color: var(--cyan); text-decoration: none; }
+.menu a[aria-current="page"] { border-bottom: 2px solid var(--rebecca); }
+.calculator-form { display: flex; flex-direction: column; gap: 1rem; }
+.calculator-form h2 { font-size: 1.1rem; color: var(--lucy); }
+.calculator-form .field { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+.calculator-form label { width: auto; }
+.calculator-form input, .calculator-form select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--lucy);
+  color: var(--cyan);
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+}
+.calculator-form input:focus, .calculator-form select:focus {
+  outline: 2px solid var(--rebecca);
+  outline-offset: 2px;
+}
+.calculator-form [aria-invalid="true"] { border-color: #f87171; }
+.field-error { color: #f87171; font-size: 0.9rem; }
+.calculation { overflow-wrap: anywhere; line-height: 1.6; }
+.calculation output { color: var(--yellow); font-weight: bold; }
+.menu { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.input-column, .output-column { min-width: 0; }
+
+@media (max-width: 640px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .output-column:empty { display: none; }
+}
+
+.bmi-normal { --bmi-color: #4ade80; }
+.bmi-warning { --bmi-color: #fbbf24; }
+.bmi-danger { --bmi-color: #f87171; }
+.bmi-result { border-color: var(--bmi-color); }
+.bmi-result .calculation output, .bmi-result .bmi-category { color: var(--bmi-color); }
+.bmi-category { font-weight: bold; margin: 0.5rem 0; }
+
+/* ── Bảng sinh viên (cyberpunk) ─────────────────────── */
+table {
+  width: 100%;
+  font-size: 0.9rem;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+table th {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rebecca);
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 2px solid var(--lucy);
+  background: rgba(167, 139, 250, 0.05);
+}
+
+table td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.15);
+  color: var(--cyan);
+}
+
+table tr:last-child td {
+  border-bottom: none;
+}
+
+table tr:hover td {
+  background: rgba(167, 139, 250, 0.08);
+  box-shadow: inset 0 0 12px rgba(167, 139, 250, 0.1);
+}
+
+.col-mssv { color: var(--lucy); font-weight: bold; width: 12rem; }
+.col-name { color: var(--rebecca); width: 16rem; }
+.col-gpa  { text-align: right; color: var(--yellow); font-weight: bold; }
+
+.empty {
+  text-align: center;
+  padding: 2rem;
+  color: rgba(0, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.empty a {
+  color: var(--rebecca);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.empty a:hover {
+  color: var(--lucy);
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

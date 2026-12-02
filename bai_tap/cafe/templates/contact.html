@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Liên hệ - {{ shop.name }}{% endblock %}
+{% block styles %}
+  {{ super() }}
+{% endblock %}
+{% block content %}
+  <h1>Liên hệ {{ shop.name }}</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <p>Địa chỉ: {{ shop.address }}</p>
+      <p class="mb-0">
+        Số điện thoại:
+        <a href="tel:{{ shop.phone | replace(' ', '') }}">{{ shop.phone }}</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

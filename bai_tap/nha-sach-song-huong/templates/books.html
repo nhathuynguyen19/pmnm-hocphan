@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Sách{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Sách</h1>
+  <span class="text-muted">{{ books|length }} đầu sách</span>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-12 col-md-5">
+    <label class="sr-only" for="q">Tìm sách</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ q }}"
+           placeholder="Tìm tên sách, tác giả...">
+  </div>
+  <div class="col-12 col-md-4">
+    <label class="sr-only" for="category">Danh mục</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">Mọi danh mục</option>
+      {% for category in categories %}
+      <option value="{{ category.id }}" {% if category_filter == category.id %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <button class="btn btn-primary w-100" type="submit">Lọc</button>
+  </div>
+</form>
+
+{% if books %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+  {% for book in books %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      {% if book.cover %}
+      <img class="card-img-top book-cover" src="{{ url_for('static', filename='covers/' ~ book.cover) }}" alt="Bìa sách {{ book.title }}">
+      {% else %}
+      <img class="card-img-top book-cover" src="{{ url_for('static', filename='images/cover-placeholder.svg') }}" alt="Chưa có ảnh bìa">
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h2 class="card-title h6"><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></h2>
+        <p class="card-text text-muted mb-1">{{ book.author }}</p>
+        <p class="mb-1"><span class="badge text-bg-light">{{ book.category.name }}</span></p>
+        <p class="fw-bold mb-1">{{ book.price|vnd }}</p>
+        {% if book.stock == 0 %}
+        <p class="stock-out mb-2">Hết hàng</p>
+        {% elif book.stock <= 5 %}
+        <p class="stock-low mb-2">Chỉ còn {{ book.stock }}</p>
+        {% else %}
+        <p class="text-muted mb-2">Còn {{ book.stock }}</p>
+        {% endif %}
+        <div class="mt-auto d-flex gap-2">
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('book_detail', book_id=book.id) }}">Chi tiết</a>
+          <form class="m-0" method="post" action="{{ url_for('cart_add') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+            <input type="hidden" name="book_id" value="{{ book.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="next" value="{{ url_for('books_list', q=q, category=category_filter or '') }}">
+            <button class="btn btn-primary btn-sm" type="submit" {% if book.stock == 0 %}disabled{% endif %}>+ Thêm vào giỏ</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Không tìm thấy sách phù hợp.</p>
+{% endif %}
+{% endblock %}

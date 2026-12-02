@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<nav aria-label="Breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('books_list') }}">Sách</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('books_list', category=book.category.id) }}">{{ book.category.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-12 col-md-5">
+    {% if book.cover %}
+    <img class="img-fluid rounded book-cover-lg" src="{{ url_for('static', filename='covers/' ~ book.cover) }}" alt="Bìa sách {{ book.title }}">
+    {% else %}
+    <img class="img-fluid rounded book-cover-lg" src="{{ url_for('static', filename='images/cover-placeholder.svg') }}" alt="Chưa có ảnh bìa">
+    {% endif %}
+  </div>
+  <div class="col-12 col-md-7">
+    <h1 class="h2">{{ book.title }}</h1>
+    <p class="text-muted">{{ book.author }}</p>
+    {% if book.publisher %}<p>Nhà xuất bản: {{ book.publisher }}</p>{% endif %}
+    <p><span class="badge text-bg-light">{{ book.category.name }}</span></p>
+    <p class="fw-bold fs-4">{{ book.price|vnd }}</p>
+    <p>Năm xuất bản: {{ book.year }}</p>
+    {% if book.description %}<p>{{ book.description }}</p>{% endif %}
+    {% if book.stock == 0 %}
+    <p class="stock-out">Hết hàng</p>
+    {% elif book.stock <= 5 %}
+    <p class="stock-low">● Còn {{ book.stock }} cuốn</p>
+    {% else %}
+    <p>● Còn {{ book.stock }} cuốn</p>
+    {% endif %}
+    {% if in_cart %}<p class="text-muted">Giỏ hàng hiện có {{ in_cart }} bản.</p>{% endif %}
+    {% if max_qty > 0 %}
+    <p class="text-muted small">Giới hạn mua: tối đa {{ max_qty }}{% if in_cart %} (đã có {{ in_cart }} trong giỏ){% endif %}.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('cart_add') }}" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+      <input type="hidden" name="book_id" value="{{ book.id }}">
+      <input type="hidden" name="next" value="{{ url_for('book_detail', book_id=book.id) }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label" for="quantity">Số lượng</label>
+          <div class="input-group">
+            <button class="btn btn-outline-secondary" type="button" data-quantity-step="-1" aria-label="Giảm số lượng">−</button>
+            <input class="form-control text-center" type="number" id="quantity" name="quantity"
+                 min="1" max="{{ max_qty or 1 }}" value="1" {% if book.stock == 0 or max_qty == 0 %}disabled{% endif %}>
+            <button class="btn btn-outline-secondary" type="button" data-quantity-step="1" aria-label="Tăng số lượng" {% if book.stock == 0 or max_qty == 0 %}disabled{% endif %}>+</button>
+          </div>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" type="submit" {% if book.stock == 0 or max_qty == 0 %}disabled{% endif %}>🛒 Thêm vào giỏ hàng</button>
+        </div>
+      </div>
+      {% if max_qty == 0 and book.stock > 0 %}
+      <p class="text-muted small mt-2">Bạn đã thêm đủ số lượng còn lại vào giỏ.</p>
+      {% endif %}
+    </form>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-quantity-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById('quantity');
+      const min = Number(input.min) || 1;
+      const max = Number(input.max) || min;
+      input.value = Math.min(max, Math.max(min, Number(input.value || min) + Number(button.dataset.quantityStep)));
+    });
+  });
+</script>
+{% endblock %}

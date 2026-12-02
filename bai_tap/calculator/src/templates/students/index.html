@@ -1,0 +1,43 @@
+{% extends "home.html" %}
+
+{% block input_form %}
+  <section class="panel" aria-label="Student list">
+    <h2 class="glitch" data-text="STUDENTS">STUDENTS</h2>
+
+    <div class="badges">
+      <span class="badge badge-lucy">OPEN SOURCE</span>
+      <span class="badge badge-rebecca">CLASS PROJECT</span>
+    </div>
+
+    <table aria-labelledby="sv-heading">
+      <caption id="sv-heading" class="sr-only">Student list table</caption>
+      <thead>
+        <tr>
+          <th scope="col">No.</th>
+          <th scope="col">MSSV</th>
+          <th scope="col">Full name</th>
+          <th scope="col">GPA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if students | length == 0 %}
+        <tr>
+          <td colspan="4" class="empty">No student data yet. Open <a href="{{ url_for('them_mau') }}">/them-mau</a> to add sample data.</td>
+        </tr>
+        {% else %}
+        {% for sv in students %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td class="col-mssv">{{ sv.mssv }}</td>
+          <td class="col-name">{{ sv.name }}</td>
+          <td class="col-gpa">{{ sv.gpa }}</td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}
+
+{% block output_form %}
+{% endblock %}

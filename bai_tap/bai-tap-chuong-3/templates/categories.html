@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Danh mục sách{% endblock %}
+{% block content %}
+<div class="heading"><h1>Danh mục sách</h1><a class="button" href="{{ url_for('category_form') }}">Thêm danh mục</a></div>
+<p>Chỉ có thể xóa danh mục khi không còn sách bên trong.</p>
+<div class="table-wrap"><table class="category-table">
+  <thead><tr><th scope="col">ID</th><th scope="col">Tên danh mục</th><th scope="col">Số sách</th><th scope="col">Thao tác</th></tr></thead>
+  <tbody>{% for category in categories %}<tr>
+    <td>{{ category.id }}</td><td><a href="{{ url_for('books_list', category=category.id) }}">{{ category.name }}</a></td><td>{{ category.books|length }}</td>
+    <td><div class="actions"><a href="{{ url_for('category_form', category_id=category.id) }}">Sửa</a>
+      <form method="post" action="{{ url_for('category_delete', category_id=category.id) }}" onsubmit="return confirm('Xóa danh mục này?')">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><button class="danger" type="submit">Xóa<span class="sr-only"> {{ category.name }}</span></button>
+      </form></div></td>
+  </tr>{% else %}<tr><td colspan="4">Chưa có danh mục nào.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

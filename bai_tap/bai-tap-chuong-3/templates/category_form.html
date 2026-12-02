@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Sửa' if category else 'Thêm' }} danh mục{% endblock %}
+{% block content %}
+<h1>{{ 'Sửa' if category else 'Thêm' }} danh mục</h1>
+<form method="post" class="editor">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <label for="name">Tên danh mục (bắt buộc)</label>
+  <input id="name" name="name" value="{{ name }}" required maxlength="100" {% if error %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+  {% if error %}<p id="name-error" class="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="actions"><button type="submit">Lưu danh mục</button><a href="{{ url_for('categories_list') }}">Hủy</a></div>
+</form>
+{% endblock %}

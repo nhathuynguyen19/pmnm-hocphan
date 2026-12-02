@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Lỗi {{ error.code }}{% endblock %}
+{% block content %}
+<h1>Lỗi {{ error.code }}</h1><p role="alert">{{ error.description }}</p>
+<div class="actions"><a href="{{ url_for('index') }}">Về dashboard</a><a href="{{ url_for('categories_list') }}">Quản lý danh mục</a><a href="{{ url_for('books_list') }}">Quản lý sách</a></div>
+{% endblock %}

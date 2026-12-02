@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý đơn hàng{% endblock %}
+{% block content %}
+<h1 class="h3">Đơn hàng</h1>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'all' %}active{% endif %}"
+       href="{{ url_for('admin_orders', status='all', q=q) }}">Tất cả ({{ all_count }})</a>
+  </li>
+  {% for status in statuses %}
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == status %}active{% endif %}"
+       href="{{ url_for('admin_orders', status=status, q=q) }}">{{ status }} ({{ counts.get(status, 0) }})</a>
+  </li>
+  {% endfor %}
+</ul>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-4">
+    <label class="sr-only" for="q">Tìm đơn hàng</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="ID, tên khách hàng hoặc số điện thoại">
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="sr-only" for="status">Trạng thái</label>
+    <select class="form-select" id="status" name="status">
+      <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Tất cả trạng thái</option>
+      {% for status in statuses %}
+      <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <button class="btn btn-primary w-100" type="submit">Tìm kiếm</button>
+  </div>
+</form>
+
+<p class="text-muted small">{{ filtered_count }} đơn hàng · Tổng giá trị: {{ filtered_value|vnd }}</p>
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th scope="col">ID</th><th scope="col">Khách hàng</th><th scope="col">Điện thoại</th><th scope="col">Ngày đặt</th><th scope="col">Trạng thái</th><th scope="col" class="text-end">Tổng</th><th scope="col"></th></tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      {% set _o_status_class = {'Chờ xác nhận': 'pending', 'Đang giao': 'shipping', 'Hoàn tất': 'completed', 'Đã hủy': 'cancelled'}.get(order.status, 'pending') %}
+      <tr>
+        <td data-label="ID">#{{ order.id }}</td>
+        <td data-label="Khách hàng">{{ order.customer_name }}</td>
+        <td data-label="Điện thoại">{{ order.phone }}</td>
+        <td data-label="Ngày đặt">{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td data-label="Trạng thái"><span class="badge badge-status badge-status--{{ _o_status_class }}">{{ order.status }}</span></td>
+        <td class="text-end" data-label="Tổng">{{ order.total|vnd }}</td>
+        <td data-label=""><a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_order_detail', order_id=order.id) }}">Xem</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Không có đơn hàng phù hợp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<nav aria-label="Phân trang đơn hàng">
+  <ul class="pagination">
+    {% if pagination.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('admin_orders', page=pagination.prev_num, q=q, status=status_filter) }}">Trước</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Trang {{ pagination.page }} / {{ pagination.pages or 1 }}</span></li>
+    {% if pagination.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('admin_orders', page=pagination.next_num, q=q, status=status_filter) }}">Sau</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

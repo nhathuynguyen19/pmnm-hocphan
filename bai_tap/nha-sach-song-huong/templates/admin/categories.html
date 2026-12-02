@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý danh mục{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Danh mục sách</h1>
+<div class="row g-4">
+<div class="col-12 col-lg-8">
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th scope="col">Tên danh mục</th><th scope="col" class="text-end">Số sách</th><th scope="col">Thao tác</th></tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td data-label="Tên danh mục"><a href="{{ url_for('admin_books', category=category.id) }}">{{ category.name }}</a></td>
+        <td class="text-end" data-label="Số sách">{{ counts.get(category.id, 0) }}</td>
+        <td data-label="Thao tác">
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_category_form', category_id=category.id) }}">Sửa</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_books', category=category.id) }}">Xem sách</a>
+            <form method="post" action="{{ url_for('admin_category_delete', category_id=category.id) }}"
+                  onsubmit="return confirm('Xóa danh mục &quot;{{ category.name }}&quot;?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+              <button class="btn btn-outline-danger btn-sm" type="submit" {% if counts.get(category.id, 0) > 0 %}disabled{% endif %}>Xóa</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">Chưa có danh mục.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small">Chỉ xóa được danh mục rỗng.</p>
+</div>
+<div class="col-12 col-lg-4">
+  <section class="card"><div class="card-body">
+    <h2 class="h5">Thêm danh mục</h2>
+    <form method="post" action="{{ url_for('admin_categories') }}" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.name.label(class='form-label') }}
+        {{ form.name(class='form-control' ~ (' is-invalid' if form.name.errors else '')) }}
+        {% for error in form.name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <button class="btn btn-primary" type="submit">Thêm</button>
+    </form>
+  </div></section>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400" role="img" aria-label="Chưa có ảnh bìa">
+  <rect width="300" height="400" fill="#efeaf7"/>
+  <rect x="70" y="90" width="160" height="220" rx="8" fill="#ddd3f0" stroke="#b9a8dd" stroke-width="4"/>
+  <line x1="90" y1="90" x2="90" y2="310" stroke="#b9a8dd" stroke-width="4"/>
+  <line x1="115" y1="140" x2="210" y2="140" stroke="#b9a8dd" stroke-width="4"/>
+  <line x1="115" y1="165" x2="210" y2="165" stroke="#b9a8dd" stroke-width="4"/>
+  <line x1="115" y1="190" x2="185" y2="190" stroke="#b9a8dd" stroke-width="4"/>
+  <text x="150" y="350" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#5b4b8a">Chưa có ảnh bìa</text>
+</svg>

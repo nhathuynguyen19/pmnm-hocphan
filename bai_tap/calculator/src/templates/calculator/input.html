@@ -1,0 +1,29 @@
+<form method="POST" action="{{ request.path }}" class="panel calculator-form" novalidate>
+  <h2>Calculator</h2>
+  {% for name, label in [('a', 'A'), ('b', 'B')] %}
+  <div class="field">
+    <label for="{{ name }}" class="label-{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="text" inputmode="decimal"
+           value="{{ values[name] }}" placeholder="Enter number {{ label }}" required
+           aria-invalid="{{ 'true' if errors.get(name) else 'false' }}"
+           {% if errors.get(name) %}aria-describedby="{{ name }}-error"{% endif %} />
+    {% if errors.get(name) %}
+    <p id="{{ name }}-error" class="field-error" role="alert">{{ errors[name] }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <div class="field">
+    <label for="op">Operator</label>
+    <select id="op" name="op" aria-invalid="{{ 'true' if errors.get('op') else 'false' }}"
+            {% if errors.get('op') %}aria-describedby="op-error"{% endif %}>
+      <option value="">Select an operator</option>
+      {% for symbol in ['+', '-', '*', '/'] %}
+      <option value="{{ symbol }}" {% if values.op == symbol %}selected{% endif %}>{{ symbol }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get('op') %}
+    <p id="op-error" class="field-error" role="alert">{{ errors.op }}</p>
+    {% endif %}
+  </div>
+  <button type="submit">Calculate</button>
+</form>

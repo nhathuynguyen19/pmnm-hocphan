@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Sửa' if book else 'Thêm' }} sách{% endblock %}
+{% block content %}
+<h1>{{ 'Sửa' if book else 'Thêm' }} sách</h1>
+{% if not categories %}<p class="notice">Cần <a href="{{ url_for('category_form') }}">thêm danh mục</a> trước khi lưu sách.</p>{% endif %}
+{% if errors %}<div class="error" role="alert"><p>Chưa lưu được sách:</p><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="editor">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <label for="title">Tên sách (bắt buộc)</label><input id="title" name="title" value="{{ values.title }}" maxlength="200" required>
+  <label for="author">Tác giả (bắt buộc)</label><input id="author" name="author" value="{{ values.author }}" maxlength="100" required>
+  <label for="year">Năm xuất bản (bắt buộc)</label><input id="year" name="year" type="number" min="1" max="9999" value="{{ values.year }}" required>
+  <label for="category_id">Danh mục (bắt buộc)</label><select id="category_id" name="category_id" required>
+    <option value="">Chọn danh mục</option>{% for c in categories %}<option value="{{ c.id }}" {% if c.id|string == values.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <label class="checkbox"><input name="available" type="checkbox" {% if values.available %}checked{% endif %}> Sẵn sàng cho mượn</label>
+  <div class="actions"><button type="submit" {% if not categories %}disabled{% endif %}>Lưu sách</button><a href="{{ url_for('books_list') }}">Hủy</a></div>
+</form>
+{% endblock %}

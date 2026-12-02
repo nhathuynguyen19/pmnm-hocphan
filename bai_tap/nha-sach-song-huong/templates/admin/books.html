@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý sách{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Sách</h1>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('admin_book_form') }}">Thêm sách</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-4">
+    <label class="sr-only" for="q">Tìm sách</label>
+    <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Tên sách hoặc tác giả">
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="sr-only" for="category">Danh mục</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">Tất cả danh mục</option>
+      {% for category in categories %}
+      <option value="{{ category.id }}" {% if category_filter == category.id %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-3">
+    <label class="sr-only" for="stock">Tồn kho</label>
+    <select class="form-select" id="stock" name="stock">
+      <option value="all" {% if stock_filter == 'all' %}selected{% endif %}>Tất cả tồn kho</option>
+      <option value="available" {% if stock_filter == 'available' %}selected{% endif %}>Còn hàng</option>
+      <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Tồn kho 1–5</option>
+      <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Hết hàng</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <button class="btn btn-primary w-100" type="submit">Lọc</button>
+  </div>
+</form>
+
+<div class="table-responsive admin-table-wrap">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th scope="col">ID</th><th scope="col">Ảnh</th><th scope="col">Tên sách</th><th scope="col">Tác giả</th>
+        <th scope="col">Danh mục</th><th scope="col" class="text-end">Giá</th>
+        <th scope="col" class="text-end">Tồn kho</th><th scope="col">Năm</th><th scope="col">Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr {% if book.stock == 0 %}class="table-danger"{% endif %}>
+        <td data-label="ID">{{ book.id }}</td>
+        <td data-label="Ảnh">
+          {% if book.cover %}
+          <img class="table-cover" src="{{ url_for('static', filename='covers/' ~ book.cover) }}" alt="">
+          {% else %}
+          <img class="table-cover" src="{{ url_for('static', filename='images/cover-placeholder.svg') }}" alt="">
+          {% endif %}
+        </td>
+        <td data-label="Tên sách"><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+        <td data-label="Tác giả">{{ book.author }}</td>
+        <td data-label="Danh mục">{{ book.category.name }}</td>
+        <td class="text-end" data-label="Giá">{{ book.price|vnd }}</td>
+        <td class="text-end {% if book.stock == 0 %}stock-out{% elif book.stock <= 5 %}stock-low{% endif %}" data-label="Tồn kho">{{ book.stock }}</td>
+        <td data-label="Năm">{{ book.year }}</td>
+        <td data-label="Thao tác">
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_book_form', book_id=book.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('admin_book_delete', book_id=book.id) }}"
+                  onsubmit="return confirm('Xóa sách &quot;{{ book.title }}&quot;?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token_value() }}">
+              <button class="btn btn-outline-danger btn-sm" type="submit"
+                      {% if book.order_items %}disabled title="Sách đã có trong đơn hàng"{% endif %}>Xóa</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">Không có sách phù hợp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<nav aria-label="Phân trang sách">
+  <ul class="pagination">
+    {% if pagination.has_prev %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('admin_books', page=pagination.prev_num, q=q, category=category_filter or '', stock=stock_filter) }}">Trước</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Trang {{ pagination.page }} / {{ pagination.pages or 1 }}</span></li>
+    {% if pagination.has_next %}
+    <li class="page-item"><a class="page-link" href="{{ url_for('admin_books', page=pagination.next_num, q=q, category=category_filter or '', stock=stock_filter) }}">Sau</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

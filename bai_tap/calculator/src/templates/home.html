@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,56 +17,20 @@
 
   <main>
 
-    <!-- Tiêu đề -->
-    <div class="panel">
-      <div class="badges">
-        <span class="badge badge-lucy">LUCY</span>
-        <span class="badge badge-rebecca">REBECCA</span>
+    <nav class="panel menu" aria-label="Calculation menu">
+      <a href="{{ url_for('calculator') }}" {% if request.endpoint == 'calculator' %}aria-current="page"{% endif %}>Calculator</a>
+      <a href="{{ url_for('course_grade') }}" {% if request.endpoint == 'course_grade' %}aria-current="page"{% endif %}>Course Grade</a>
+      <a href="{{ url_for('bmi') }}" {% if request.endpoint == 'bmi' %}aria-current="page"{% endif %}>BMI</a>
+    </nav>
+
+    <div class="workspace">
+      <div class="input-column">
+        {% block input_form %}{% endblock %}
       </div>
-      <h1 class="glitch" data-text="EDGERUNNERS">EDGERUNNERS</h1>
-      <p style="text-align:center; font-size:0.65rem; color:rgba(0,255,255,0.3); letter-spacing:0.2em; margin-top:0.4rem;">
-        // ARITHMETIC MODULE
-      </p>
+      <div class="output-column">
+        {% block output_form %}{% endblock %}
+      </div>
     </div>
-
-    <!-- Form nhập -->
-    <form method="POST" action="/" class="panel" style="display:flex; flex-direction:column; gap:1rem;">
-
-      <div class="field">
-        <label class="label-a">A</label>
-        <input name="a" type="number" step="any"
-               value="{{ a | default('') }}"
-               placeholder="nhập số A" />
-      </div>
-
-      <div class="field">
-        <label class="label-b">B</label>
-        <input name="b" type="number" step="any"
-               value="{{ b | default('') }}"
-               placeholder="nhập số B" />
-      </div>
-
-      <button type="submit">[ OK — EXECUTE ]</button>
-
-    </form>
-
-    <!-- Kết quả -->
-    {% if results %}
-    <div class="panel">
-      <p class="result-header">// OUTPUT STREAM</p>
-      <table>
-        <tbody>
-          {% for name, expr, value, is_error in results %}
-          <tr>
-            <td class="col-name">{{ name }}</td>
-            <td class="col-expr">{{ expr }}</td>
-            <td class="{% if is_error %}col-error{% else %}col-value{% endif %}">{{ value }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endif %}
 
   </main>
 
